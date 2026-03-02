@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Northern Lights Experience Finder</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: #f7f9f7;
+  }
+
+  .widget {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 28px 20px 32px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    background: #1B3A2F;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 100px;
+    margin-bottom: 12px;
+  }
+
+  .header h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1B3A2F;
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+
+  .header p {
+    font-size: 14px;
+    color: #5a7060;
+    line-height: 1.5;
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 22px;
+  }
+
+  .progress-dot {
+    flex: 1;
+    height: 4px;
+    border-radius: 100px;
+    background: #d5e3d9;
+    transition: background 0.3s ease;
+  }
+
+  .progress-dot.active { background: #1B3A2F; }
+
+  /* Question */
+  .question-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #8aaa90;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .question-text {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1B3A2F;
+    line-height: 1.35;
+    margin-bottom: 18px;
+  }
+
+  /* Options */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #fff;
+    border: 2px solid #dce8de;
+    border-radius: 14px;
+    padding: 14px 16px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.18s ease;
+    width: 100%;
+    outline: none;
+  }
+
+  .option-btn:hover {
+    border-color: #1B3A2F;
+    background: #f0f5f1;
+    transform: translateY(-1px);
+  }
+
+  .option-btn:active { transform: translateY(0); }
+
+  .option-icon {
+    font-size: 22px;
+    width: 36px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .option-text strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1B3A2F;
+    margin-bottom: 2px;
+  }
+
+  .option-text span {
+    font-size: 12px;
+    color: #7a9880;
+    line-height: 1.4;
+  }
+
+  /* Result */
+  .result {
+    display: none;
+    text-align: center;
+    animation: fadeUp 0.4s ease forwards;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #1B3A2F;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 16px;
+  }
+
+  .result-card {
+    background: #fff;
+    border: 2px solid #1B3A2F;
+    border-radius: 18px;
+    padding: 24px 22px;
+    margin-bottom: 16px;
+  }
+
+  .result-icon { font-size: 40px; margin-bottom: 10px; }
+
+  .result-headline {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1B3A2F;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+
+  .result-desc {
+    font-size: 14px;
+    color: #4a6650;
+    line-height: 1.6;
+    margin-bottom: 18px;
+  }
+
+  .result-tips {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+    text-align: left;
+  }
+
+  .tip {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #f0f5f1;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: #2e5039;
+    line-height: 1.45;
+  }
+
+  .tip-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+  .cta-btn {
+    display: block;
+    background: #1B3A2F;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    padding: 14px 24px;
+    border-radius: 100px;
+    text-align: center;
+    transition: background 0.2s ease, transform 0.15s ease;
+    border: none;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  .cta-btn:hover { background: #2a5542; transform: translateY(-1px); }
+
+  .restart-btn {
+    background: none;
+    border: none;
+    color: #8aaa90;
+    font-size: 13px;
+    cursor: pointer;
+    margin-top: 14px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .restart-btn:hover { color: #1B3A2F; }
+
+  /* Slide transition */
+  .slide-out {
+    animation: slideOut 0.2s ease forwards;
+  }
+
+  @keyframes slideOut {
+    to { opacity: 0; transform: translateX(-16px); }
+  }
+
+  .slide-in {
+    animation: slideIn 0.25s ease forwards;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(16px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .disclaimer {
+    font-size: 11px;
+    color: #a0b8a5;
+    text-align: center;
+    margin-top: 14px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="widget">
+  <div class="header">
+    <div class="eyebrow">Northern Lights</div>
+    <h2>Find Your Ideal Experience</h2>
+    <p>3 quick questions. Personalized recommendation.</p>
+  </div>
+
+  <div class="progress-wrap" id="progressBar">
+    <div class="progress-dot active" id="dot0"></div>
+    <div class="progress-dot" id="dot1"></div>
+    <div class="progress-dot" id="dot2"></div>
+  </div>
+
+  <div id="quizArea">
+    <!-- Questions injected here -->
+  </div>
+
+  <div class="result" id="resultArea">
+    <!-- Result injected here -->
+  </div>
+</div>
+
+<script>
+  const questions = [
+    {
+      label: "Question 1 of 3",
+      text: "When are you planning to use it?",
+      options: [
+        { icon: "☀️", label: "During the day", sub: "Errands, work, staying active", value: "day" },
+        { icon: "🌆", label: "After work wind-down", sub: "Transition out of the day's energy", value: "evening" },
+        { icon: "🌙", label: "Before bed", sub: "Preparing for restful hours", value: "night" }
+      ]
+    },
+    {
+      label: "Question 2 of 3",
+      text: "What kind of experience are you going for?",
+      options: [
+        { icon: "🎯", label: "Calm but functional", sub: "Clear-headed with relaxed muscles", value: "functional" },
+        { icon: "🛋️", label: "Full unwind", sub: "Deeply relaxed, settled, still", value: "deep" },
+        { icon: "🤷", label: "Not sure yet", sub: "Just exploring what Northern Lights offers", value: "unsure" }
+      ]
+    },
+    {
+      label: "Question 3 of 3",
+      text: "How would you describe your THC experience?",
+      options: [
+        { icon: "🌱", label: "New to high-THC indicas", sub: "Taking it slow and building up", value: "new" },
+        { icon: "⚡", label: "Experienced consumer", sub: "Comfortable with potent indicas", value: "experienced" }
+      ]
+    }
+  ];
+
+  const results = {
+    cart_low: {
+      icon: "🛒",
+      badge: "Your Match",
+      headline: "Start with a Lower-THC Cart",
+      desc: "A cart gives you a smooth, controlled onset with clean clarity — perfect for staying functional while enjoying that gentle mental ease. Start with one or two small puffs and keep moving.",
+      tips: [
+        { icon: "💡", text: "Stay active after your session — movement keeps the experience light and clear-headed." },
+        { icon: "⏱️", text: "Wait a full 15 minutes before taking more. Northern Lights builds gradually." },
+        { icon: "🧴", text: "Have water nearby and choose a comfortable, low-pressure setting for your first time." }
+      ],
+      cta: "Shop Vapes at Mood",
+      url: "https://mood.com/collections/vapes"
+    },
+    cart_standard: {
+      icon: "🛒",
+      badge: "Your Match",
+      headline: "A Northern Lights Cart",
+      desc: "Carts keep your head clear while the body calm builds underneath — ideal for afternoons when you want to stay present and functional. The onset is smooth and you stay in control.",
+      tips: [
+        { icon: "💡", text: "Stay active to keep the experience bright and functional." },
+        { icon: "🎧", text: "Pairs well with light tasks — organizing, cooking, a walk." },
+        { icon: "🔁", text: "When you're ready to wind down, just sit back and let Northern Lights do the rest." }
+      ],
+      cta: "Shop Vapes at Mood",
+      url: "https://mood.com/collections/vapes"
+    },
+    flower_evening: {
+      icon: "🌿",
+      badge: "Your Match",
+      headline: "Northern Lights Flower — Evening",
+      desc: "Flower delivers the fuller, richer Northern Lights experience. The effects deepen over the first hour in a way that pulls you toward stillness. Perfect for transitioning out of the day.",
+      tips: [
+        { icon: "🌿", text: "Look for dense, frosty buds with a piney-sweet aroma — a sign of quality curing." },
+        { icon: "🛋️", text: "Get comfortable. Once you settle in, Northern Lights will meet you there." },
+        { icon: "🍽️", text: "Appetite increase is common — have a snack ready." }
+      ],
+      cta: "Shop Flower at Mood",
+      url: "https://mood.com/collections/flower"
+    },
+    flower_night: {
+      icon: "🌿",
+      badge: "Your Match",
+      headline: "Northern Lights Flower — Before Bed",
+      desc: "Use flower 1–2 hours before bed to give yourself time to enjoy the full experience while everything winds down naturally. The mental chatter quiets, body gets heavy, rest comes easier.",
+      tips: [
+        { icon: "🕯️", text: "Give yourself 60–90 minutes before you actually want to be asleep." },
+        { icon: "📵", text: "Low lights, no screens — let the strain work with your environment." },
+        { icon: "💧", text: "Keep water on the nightstand. Dry mouth is common." }
+      ],
+      cta: "Shop Flower at Mood",
+      url: "https://mood.com/collections/flower"
+    }
+  };
+
+  let answers = [];
+  let currentQ = 0;
+
+  function getResult() {
+    const [timing, vibe, exp] = answers;
+    if (exp === "new") return results.cart_low;
+    if (timing === "day" || vibe === "functional") return results.cart_standard;
+    if (timing === "night") return results.flower_night;
+    return results.flower_evening;
+  }
+
+  function updateProgress(step) {
+    for (let i = 0; i < 3; i++) {
+      document.getElementById("dot" + i).classList.toggle("active", i <= step);
+    }
+  }
+
+  function renderQuestion(index) {
+    const q = questions[index];
+    const area = document.getElementById("quizArea");
+
+    area.innerHTML = `
+      <div class="question-label slide-in">${q.label}</div>
+      <div class="question-text slide-in">${q.text}</div>
+      <div class="options slide-in">
+        ${q.options.map((opt, i) => `
+          <button class="option-btn" onclick="selectOption(${i}, '${opt.value}')">
+            <div class="option-icon">${opt.icon}</div>
+            <div class="option-text">
+              <strong>${opt.label}</strong>
+              <span>${opt.sub}</span>
+            </div>
+          </button>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  function selectOption(i, value) {
+    answers[currentQ] = value;
+    const area = document.getElementById("quizArea");
+
+    area.classList.add("slide-out");
+
+    setTimeout(() => {
+      area.classList.remove("slide-out");
+      currentQ++;
+
+      if (currentQ < questions.length) {
+        updateProgress(currentQ);
+        renderQuestion(currentQ);
+      } else {
+        updateProgress(2);
+        showResult();
+      }
+    }, 200);
+  }
+
+  function showResult() {
+    document.getElementById("quizArea").style.display = "none";
+    document.getElementById("progressBar").style.display = "none";
+
+    const r = getResult();
+    const area = document.getElementById("resultArea");
+
+    area.innerHTML = `
+      <div class="result-badge">✦ ${r.badge}</div>
+      <div class="result-card">
+        <div class="result-icon">${r.icon}</div>
+        <div class="result-headline">${r.headline}</div>
+        <div class="result-desc">${r.desc}</div>
+        <div class="result-tips">
+          ${r.tips.map(t => `
+            <div class="tip">
+              <span class="tip-icon">${t.icon}</span>
+              <span>${t.text}</span>
+            </div>
+          `).join("")}
+        </div>
+        <a class="cta-btn" href="${r.url}" target="_blank">${r.cta} →</a>
+      </div>
+      <button class="restart-btn" onclick="restart()">↩ Start over</button>
+      <p class="disclaimer">These are commonly reported user experiences. Mood is not a medical authority. Consult a licensed professional for any health-related questions.</p>
+    `;
+
+    area.style.display = "block";
+  }
+
+  function restart() {
+    answers = [];
+    currentQ = 0;
+    document.getElementById("quizArea").style.display = "block";
+    document.getElementById("progressBar").style.display = "flex";
+    document.getElementById("resultArea").style.display = "none";
+    updateProgress(0);
+    renderQuestion(0);
+  }
+
+  // Init
+  renderQuestion(0);
+</script>
+</body>
+</html>
